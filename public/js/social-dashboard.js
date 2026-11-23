@@ -249,6 +249,21 @@
         return row ? row[metric] : null;
       }),
     }));
+    // Peringkat platform mengikuti metrik yang sedang dipilih. Pada sumbu
+    // kategori ECharts, indeks 0 tampil paling bawah, jadi array disusun naik:
+    // nilai tertinggi paling atas, nilai tidak tersedia (null) paling bawah.
+    const platformRanking = [...data.platforms].sort((a, b) => {
+      const aValue = a[current.platformMetric];
+      const bValue = b[current.platformMetric];
+      const aMissing = aValue == null;
+      const bMissing = bValue == null;
+      // Untuk nilai sama, susun nama A-Z dari atas ke bawah.
+      if (aMissing && bMissing) return b.platform.localeCompare(a.platform);
+      if (aMissing) return -1;
+      if (bMissing) return 1;
+      if (aValue === bValue) return b.platform.localeCompare(a.platform);
+      return aValue - bValue;
+    });
     const chartOptions = [
       [
         "trend",
@@ -390,7 +405,7 @@
           },
           yAxis: {
             type: "category",
-            data: data.platforms.map((item) => item.platform).reverse(),
+            data: platformRanking.map((item) => item.platform),
             axisLabel: { color: colors.text },
             axisLine: { show: false },
             axisTick: { show: false },
@@ -398,14 +413,12 @@
           series: [
             {
               type: "bar",
-              data: data.platforms
-                .map((item) => ({
-                  value: item[current.platformMetric],
-                  itemStyle: {
-                    color: PLATFORM_COLORS[item.platform] || colors.accent,
-                  },
-                }))
-                .reverse(),
+              data: platformRanking.map((item) => ({
+                value: item[current.platformMetric],
+                itemStyle: {
+                  color: PLATFORM_COLORS[item.platform] || colors.accent,
+                },
+              })),
               barMaxWidth: 25,
               itemStyle: { borderRadius: [0, 8, 8, 0] },
               label: {
