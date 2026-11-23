@@ -12,3 +12,5 @@ google-credentials*.json
 **/*credentials*.json
 teman-baik-*.json
 Kode.js
+# Preferensi dan skill OpenCode milik lokal, bukan bagian aplikasi.
+.opencode/
