@@ -4,10 +4,11 @@ example/
 .env
 .env.*
 !.env.example
+# Service account keys: keep them outside this repository when possible.
+# These patterns cover the default GCP key naming and files created in subfolders.
 service-account*.json
 google-credentials*.json
-teman-baik-123-7e2148d71767.json
-Kode.js
-**/*service-account*.json
+**/service-account*.json
 **/*credentials*.json
-example/
+teman-baik-*.json
+Kode.js
