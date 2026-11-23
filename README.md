@@ -2,6 +2,28 @@
 
 Content Planner adalah aplikasi vanilla HTML/CSS/JavaScript dengan Netlify Functions (Node.js ESM) sebagai backend dan Google Sheets sebagai penyimpanan. Browser memanggil satu API backend terautentikasi; kredensial dan akses spreadsheet tetap di server.
 
+## Dokumentasi
+
+Dokumentasi teknis lengkap ada di [`docs/`](docs/README.md):
+
+| Topik | Dokumen |
+|---|---|
+| Ikhtisar dan indeks | [`docs/README.md`](docs/README.md) |
+| Arsitektur dan alur data | [`docs/architecture.md`](docs/architecture.md) |
+| Progres dan timeline | [`docs/progress.md`](docs/progress.md) |
+| Setup lokal | [`docs/getting-started.md`](docs/getting-started.md) |
+| Environment dan konfigurasi | [`docs/configuration.md`](docs/configuration.md) |
+| Kontrak API | [`docs/api-reference.md`](docs/api-reference.md) |
+| Skema sheet dan agregasi | [`docs/data-model.md`](docs/data-model.md) |
+| Frontend dan lifecycle chart | [`docs/frontend.md`](docs/frontend.md) |
+| Backend dan pembacaan Sheets | [`docs/backend.md`](docs/backend.md) |
+| Testing | [`docs/testing.md`](docs/testing.md) |
+| Deployment dan operasi | [`docs/deployment.md`](docs/deployment.md) |
+| Keamanan | [`docs/security.md`](docs/security.md) |
+| Runbook masalah | [`docs/troubleshooting.md`](docs/troubleshooting.md) |
+| Panduan kontribusi | [`docs/contributing.md`](docs/contributing.md) |
+| Keputusan arsitektur | [`docs/adr/`](docs/adr/README.md) |
+
 ## Arsitektur
 
 ```text
@@ -61,7 +83,7 @@ git add references/modern-web-guidance
 ## Menjalankan lokal
 
 1. Buat Google Cloud service account dan aktifkan Google Sheets API.
-2. Bagikan spreadsheet `` sebagai **Editor** ke email service account. Pastikan sheet dapat diakses oleh akun tersebut.
+2. Bagikan spreadsheet planner sebagai **Editor** ke email service account. Pastikan sheet dapat diakses oleh akun tersebut.
 3. Jalankan `npm ci`.
 4. Salin `.env.example` menjadi `.env`. Untuk lokal, `GOOGLE_APPLICATION_CREDENTIALS` dapat menunjuk ke file JSON Service Account di luar repository. Untuk deployment, masukkan `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, dan `API_TOKEN_SECRET` di Netlify → Site configuration → Environment variables (jangan upload file JSON ke frontend atau repository):
    - `GOOGLE_SHEET_ID` — ID spreadsheet.
