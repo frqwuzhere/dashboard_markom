@@ -133,23 +133,30 @@ const PLATFORMS = [
   "YouTube",
   "Facebook",
   "X / Twitter",
-  "LinkedIn",
+  "Website",
 ];
+// Akun dan konten memakai daftar platform yang sama, termasuk Website.
+const CONTENT_PLATFORMS = [...PLATFORMS];
 const PSHORT = {
   Instagram: "IG",
   TikTok: "TT",
   YouTube: "YT",
   Facebook: "FB",
   "X / Twitter": "X",
+  Website: "WEB",
+  // Label legacy: konten lama berplatform LinkedIn tetap tampil rapi walau
+  // platform tersebut sudah tidak bisa dipilih lagi.
   LinkedIn: "IN",
 };
 const FORMATS = ["Feed", "Reels", "Carousel", "Story", "Video"];
+const CONTENT_FORMATS = [...FORMATS, "Artikel"];
 const FC = {
   Feed: "#2563eb",
   Reels: "#db2777",
   Carousel: "#d97706",
   Story: "#7c3aed",
   Video: "#059669",
+  Artikel: "#0f766e",
 };
 const STATUSES = ["Idea", "Draft", "Content done", "Scheduled", "Published"];
 const SC = {
@@ -1229,7 +1236,16 @@ function filtered() {
       (!S.f.status || c.Status === S.f.status) &&
       (!S.f.format || c.Format === S.f.format) &&
       (!q ||
-        [c.Title, c.Pillar, c.Campaign, c.Caption, c.Hashtags]
+        [
+          c.Title,
+          c.Pillar,
+          c.Campaign,
+          c.Caption,
+          c.Hashtags,
+          c.SEOTitle,
+          c.Slug,
+          c.PrimaryKeyword,
+        ]
           .join(" ")
           .toLowerCase()
           .includes(q)),

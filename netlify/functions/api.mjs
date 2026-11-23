@@ -46,6 +46,12 @@ const SCHEMA = {
     "MetricsAt",
     "PostedDate",
     "PostedTime",
+    "SEOTitle",
+    "MetaDescription",
+    "Slug",
+    "PrimaryKeyword",
+    "SecondaryKeywords",
+    "ImageAlt",
   ],
   Campaigns: [
     "ID",
@@ -176,6 +182,32 @@ async function ensureSheets(sheets) {
       range: `${quoteSheet(name)}!1:1`,
     });
     const current = got.data.values?.[0] || [];
+    const missing = headers.filter((header) => !current.includes(header));
+    const sheet = info.data.sheets.find(
+      (item) => item.properties.title === name,
+    );
+    const sheetId = sheet?.properties.sheetId;
+    const currentColumnCount =
+      sheet?.properties.gridProperties?.columnCount || current.length;
+    const requiredColumnCount = current.length + missing.length;
+
+    if (sheetId && requiredColumnCount > currentColumnCount) {
+      await sheets.spreadsheets.batchUpdate({
+        spreadsheetId: SPREADSHEET_ID,
+        requestBody: {
+          requests: [
+            {
+              appendDimension: {
+                sheetId,
+                dimension: "COLUMNS",
+                length: requiredColumnCount - currentColumnCount,
+              },
+            },
+          ],
+        },
+      });
+    }
+
     if (!current.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
@@ -183,17 +215,14 @@ async function ensureSheets(sheets) {
         valueInputOption: "RAW",
         requestBody: { values: [headers] },
       });
-    } else {
-      const missing = headers.filter((h) => !current.includes(h));
-      if (missing.length) {
-        const col = current.length + 1;
-        await sheets.spreadsheets.values.update({
-          spreadsheetId: SPREADSHEET_ID,
-          range: `${quoteSheet(name)}!${columnName(col)}1`,
-          valueInputOption: "RAW",
-          requestBody: { values: [missing] },
-        });
-      }
+    } else if (missing.length) {
+      const col = current.length + 1;
+      await sheets.spreadsheets.values.update({
+        spreadsheetId: SPREADSHEET_ID,
+        range: `${quoteSheet(name)}!${columnName(col)}1`,
+        valueInputOption: "RAW",
+        requestBody: { values: [missing] },
+      });
     }
   }
 }

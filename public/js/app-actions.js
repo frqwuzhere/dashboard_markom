@@ -15,7 +15,7 @@ function openExport() {
     <div class="f" id="fromW"><label for="exFrom">Dari</label><input class="in" type="date" id="exFrom" value="${a}"></div>
     <div class="f" id="toW"><label for="exTo">Sampai</label><input class="in" type="date" id="exTo" value="${b}"></div>
     <div class="f"><label for="exSt">Status</label><select class="in" id="exSt">${opts(STATUSES, "", "Semua status")}</select></div>
-    <div class="f"><label for="exPl">Platform</label><select class="in" id="exPl">${opts(PLATFORMS, "", "Semua platform")}</select></div>
+    <div class="f"><label for="exPl">Kanal</label><select class="in" id="exPl">${opts(CONTENT_PLATFORMS, "", "Semua kanal")}</select></div>
     <div class="f full"><label>Simpan sebagai</label><div class="opts" id="exT">${tg.map(([k, t, d, dis]) => `<button class="opt ${EX.target === k ? "on" : ""}" data-v="${k}" ${dis ? "disabled" : ""}><b>${t}</b><span>${d}</span></button>`).join("")}</div></div>
     <p class="f full hint" id="exCnt"></p>
   </div></div>
@@ -122,6 +122,12 @@ function downloadCSV(rows, o) {
     "Link Post",
     "Link Hasil",
     "Link Referensi",
+    "SEO Title",
+    "Meta Description",
+    "Slug",
+    "Kata Kunci Utama",
+    "Kata Kunci Pendukung",
+    "Alt Text Gambar",
   ];
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const body = rows.map((c) => {
@@ -145,6 +151,12 @@ function downloadCSV(rows, o) {
       pj(c.Links, [])
         .map((x) => x.url)
         .join(" "),
+      c.SEOTitle,
+      c.MetaDescription,
+      c.Slug,
+      c.PrimaryKeyword,
+      c.SecondaryKeywords,
+      c.ImageAlt,
     ]
       .map(q)
       .join(",");

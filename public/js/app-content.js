@@ -25,9 +25,9 @@ function vContent() {
             .join("")}</div>`
         : ""
     }
-    <select class="fsel ${S.f.platform ? "on" : ""}" onchange="setF('platform',this.value)" aria-label="Platform">${opts(PLATFORMS, S.f.platform, "Semua platform")}</select>
+    <select class="fsel ${S.f.platform ? "on" : ""}" onchange="setF('platform',this.value)" aria-label="Kanal">${opts(CONTENT_PLATFORMS, S.f.platform, "Semua kanal")}</select>
     <select class="fsel ${S.f.status ? "on" : ""}" onchange="setF('status',this.value)" aria-label="Status">${opts(STATUSES, S.f.status, "Semua status")}</select>
-    <select class="fsel ${S.f.format ? "on" : ""}" onchange="setF('format',this.value)" aria-label="Format">${opts(FORMATS, S.f.format, "Semua format")}</select>
+    <select class="fsel ${S.f.format ? "on" : ""}" onchange="setF('format',this.value)" aria-label="Format">${opts(CONTENT_FORMATS, S.f.format, "Semua format")}</select>
     ${S.f.platform || S.f.status || S.f.format || S.f.q ? `<button class="btn sm ghost" onclick="clearF()">Reset filter</button>` : ""}
     <span class="count" id="cnt"></span>
   </div>`;

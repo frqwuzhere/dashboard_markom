@@ -7,8 +7,8 @@ const CONTENT_FIELDS = [
   { k: "Status", l: "Status", t: "select", o: STATUSES },
   { k: "Date", l: "Tanggal", t: "date", req: 1 },
   { k: "Time", l: "Jam tayang", t: "time" },
-  { k: "Platform", l: "Platform", t: "select", o: PLATFORMS },
-  { k: "Format", l: "Format", t: "select", o: FORMATS },
+   { k: "Platform", l: "Platform", t: "select", o: CONTENT_PLATFORMS, onChange: "contentPlatformChange()" },
+  { k: "Format", l: "Format", t: "select", o: CONTENT_FORMATS },
   {
     k: "Campaign",
     l: "Campaign",
@@ -23,14 +23,18 @@ const CONTENT_FIELDS = [
   { k: "Pillar", l: "Content pillar" },
   { sec: "Isi konten" },
   { k: "Caption", l: "Caption / brief", t: "textarea", full: 1 },
-  { k: "Hashtags", l: "Hashtag", full: 1 },
-  { t: "copy" },
   { sec: "Checklist produksi" },
   { k: "Checklist", t: "checklist", full: 1 },
   { sec: "Link" },
   { k: "PostLink", l: "Link post (setelah tayang)", t: "url" },
   { k: "ResultLink", l: "Link hasil konten (Drive, dll)", t: "url" },
-  { k: "Links", l: "Link referensi", t: "links", full: 1 },
+  { sec: "Website & SEO", platform: "Website" },
+  { k: "SEOTitle", l: "SEO title", ph: "Judul untuk hasil pencarian", platform: "Website" },
+  { k: "MetaDescription", l: "Meta description", t: "textarea", full: 1, platform: "Website", ph: "Ringkasan singkat untuk hasil pencarian" },
+  { k: "Slug", l: "Slug / URL artikel", ph: "contoh: panduan-donasi", platform: "Website" },
+  { k: "PrimaryKeyword", l: "Kata kunci utama", platform: "Website" },
+  { k: "SecondaryKeywords", l: "Kata kunci pendukung", platform: "Website", ph: "Pisahkan dengan koma" },
+  { k: "ImageAlt", l: "Alt text gambar utama", full: 1, platform: "Website" },
   { k: "Notes", l: "Catatan", t: "textarea", full: 1 },
 ];
 const ENT = {
@@ -71,8 +75,8 @@ const ENT = {
         o: ["High", "Medium", "Low"],
       },
       { k: "Pillar", l: "Pillar" },
-      { k: "Format", l: "Format", t: "select", o: FORMATS },
-      { k: "Platform", l: "Platform", t: "select", o: PLATFORMS },
+      { k: "Format", l: "Format", t: "select", o: CONTENT_FORMATS },
+      { k: "Platform", l: "Kanal", t: "select", o: CONTENT_PLATFORMS },
       {
         k: "Links",
         l: "Link referensi (video, artikel, audio, moodboard…)",
@@ -157,13 +161,20 @@ function addLinkRow(btn, focus = true) {
   if (focus) w.lastElementChild.querySelector("[data-l=url]").focus();
 }
 function fieldHTML(f, rec) {
-  if (f.sec) return `<div class="fsec">${f.sec}</div>`;
+  const conditionalClass = f.platform ? " website-only" : "";
+  const conditionalStyle =
+    f.platform && rec.Platform !== f.platform ? ' style="display:none"' : "";
+  const platformAttrs = f.platform
+    ? ` data-platform="${esc(f.platform)}"${conditionalStyle}`
+    : "";
+  if (f.sec)
+    return `<div class="fsec${conditionalClass}"${platformAttrs}>${f.sec}</div>`;
   if (f.t === "copy")
     return `<div class="f full" style="flex-direction:row"><button type="button" class="btn sm" onclick="copyCaption()">${ic("copy", 15)}Salin caption + hashtag</button></div>`;
   const v = rec[f.k] ?? "",
     id = "f_" + f.k,
     lab = `<label for="${id}">${esc(f.l || f.k)}${f.req ? " *" : ""}</label>`,
-    cls = `f ${f.full ? "full" : ""}`;
+    cls = `f ${f.full ? "full" : ""}${conditionalClass}`;
   if (f.t === "image")
     return `<div class="${cls}">${lab}<div class="avatar-field"><div class="avatar-preview" id="avatarPreview">${avatar({ Name: rec.Name || "Akun", Color: rec.Color || "#4f46e5", AvatarUrl: v, Platform: rec.Platform }, "lg")}</div><div class="avatar-inputs"><input class="in" id="${id}" data-k="${f.k}" type="url" inputmode="url" placeholder="https://… atau link gambar Google Drive" value="${esc(v)}" oninput="previewAccountAvatar(this.value)"><label class="btn sm avatar-upload" for="avatarFile">${ic("image", 15)}Upload gambar</label><input id="avatarFile" class="avatar-file" type="file" accept="image/*" onchange="uploadAccountAvatar(this)"><span class="hint">Gambar otomatis diperkecil agar tersimpan di Google Sheets.</span></div></div></div>`;
   if (f.t === "account") {
@@ -180,13 +191,21 @@ function fieldHTML(f, rec) {
     return `<div class="${cls}"><div data-k="${f.k}" data-t="checklist">${L.map(clRow).join("")}</div><button type="button" class="btn sm addrow" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',clRow());this.previousElementSibling.lastElementChild.querySelector('.in').focus()">${ic("plus", 15)}Tambah langkah</button></div>`;
   }
   if (f.t === "select") {
-    const o = typeof f.o === "function" ? f.o(rec) : f.o;
+    // Salin daftar opsi agar nilai legacy tidak mengubah array global
+    // seperti CONTENT_PLATFORMS saat konten lama dibuka.
+    const o = [...(typeof f.o === "function" ? f.o(rec) : f.o)];
     if (v && !o.includes(v)) o.push(v);
-    return `<div class="${cls}">${lab}<select class="in" id="${id}" data-k="${f.k}">${o.map((x) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(x || "— Tidak ada —")}</option>`).join("")}</select></div>`;
+    return `<div class="${cls}"${platformAttrs}>${lab}<select class="in" id="${id}" data-k="${f.k}" ${f.onChange ? `onchange="${f.onChange}"` : ""}>${o.map((x) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(x || "— Tidak ada —")}</option>`).join("")}</select></div>`;
   }
   if (f.t === "textarea")
-    return `<div class="${cls}">${lab}<textarea class="in" id="${id}" data-k="${f.k}">${esc(v)}</textarea></div>`;
-  return `<div class="${cls}">${lab}<input class="in" id="${id}" data-k="${f.k}" type="${f.t || "text"}" ${f.t === "number" ? 'inputmode="numeric" min="0"' : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} value="${esc(v)}"></div>`;
+    return `<div class="${cls}"${platformAttrs}>${lab}<textarea class="in" id="${id}" data-k="${f.k}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ""}>${esc(v)}</textarea></div>`;
+  return `<div class="${cls}"${platformAttrs}>${lab}<input class="in" id="${id}" data-k="${f.k}" type="${f.t || "text"}" ${f.t === "number" ? 'inputmode="numeric" min="0"' : ""} ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} value="${esc(v)}"></div>`;
+}
+function contentPlatformChange() {
+  const platform = $("#f_Platform")?.value;
+  $$("#ef [data-platform]").forEach((field) => {
+    field.style.display = field.dataset.platform === platform ? "" : "none";
+  });
 }
 function previewAccountAvatar(value) {
   const preview = $("#avatarPreview");
@@ -359,9 +378,10 @@ function openEntity(sheet, id, preset, afterSave, focusLinks) {
     extra = `<p class="hint" style="margin-top:14px">Menghapus akun juga menghapus ${n("contents")} konten, ${n("ideas")} ide, ${n("campaigns")} campaign, dan ${n("resources")} resource miliknya.</p>`;
   }
   openSheet(`<div class="grab"></div><div class="sh-h"><h3>${id ? "Edit" : "Tambah"} ${E.name}</h3>${id && sheet === "Contents" ? `<button class="ib bare" onclick="dupContent('${id}')" title="Duplikat" aria-label="Duplikat">${ic("copy", 18)}</button>` : ""}<button class="ib bare" onclick="closeSheet()" aria-label="Tutup">${ic("x")}</button></div>
-    <div class="sh-b"><div class="fg" id="ef">${E.fields.map((f) => fieldHTML(f, rec)).join("")}</div>${extra}</div>
-    <div class="sh-f">${id && !(sheet === "Accounts" && S.data.accounts.length < 2) ? `<button class="btn danger" id="delB">${ic("trash", 16)}<span>Hapus</span></button>` : ""}<span class="sp"></span>
+     <div class="sh-b"><div class="fg" id="ef">${E.fields.map((f) => fieldHTML(f, rec)).join("")}</div>${extra}</div>
+     <div class="sh-f">${id && !(sheet === "Accounts" && S.data.accounts.length < 2) ? `<button class="btn danger" id="delB">${ic("trash", 16)}<span>Hapus</span></button>` : ""}<span class="sp"></span>
       <button class="btn desk" onclick="closeSheet()">Batal</button><button class="btn pri" id="saveB">${id ? "Simpan" : "Tambah " + E.name}</button></div>`);
+  if (sheet === "Contents") contentPlatformChange();
   $("#saveB").onclick = () => {
     const v = collect(),
       miss = E.fields.find((f) => f.req && !v[f.k]);
