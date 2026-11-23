@@ -7,6 +7,7 @@ function vContent() {
     ${showMonth ? `<div class="mnav"><button class="ib bare" onclick="shiftMonth(-1)" aria-label="Bulan sebelumnya">${ic("chevL")}</button><h2>${BULAN[m.getMonth()]} ${m.getFullYear()}</h2><button class="ib bare" onclick="shiftMonth(1)" aria-label="Bulan berikutnya">${ic("chevR")}</button><button class="btn sm" onclick="goToday()">Hari ini</button></div>` : ""}
     <span class="sp"></span>
     <label class="search" style="width:260px">${ic("search", 17)}<input id="q" placeholder="Cari konten…" value="${esc(S.f.q)}" oninput="qInput(this)"></label>
+    <button class="btn pri content-add" onclick="newContent()">${ic("plus", 16)}Konten baru</button>
   </div>
   <div class="filters">
     ${

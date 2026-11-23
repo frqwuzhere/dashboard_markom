@@ -407,7 +407,9 @@ input[type=color].in{padding:4px;height:42px}
   .demo{margin:10px 14px 0}
   .tb{gap:8px}.tb .seg{flex:1}.tb .seg button{flex:1;justify-content:center}
   .mnav{width:100%;justify-content:space-between}.mnav h2{min-width:0;font-size:18px}
-  .tb .search{width:100%;order:5}
+  .tb .sp{display:none}
+  .tb .search{width:auto;flex:1 1 180px;order:5}
+  .tb .content-add{order:6;flex:0 0 auto}
   .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 2px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}.filters .search{min-width:200px}.filters .count{display:none}
   .grid{grid-template-columns:1fr}

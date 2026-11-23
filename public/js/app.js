@@ -1182,7 +1182,6 @@ function applyLogo() {
 function chrome() {
   $("#bellBtn").innerHTML =
     ic("bell", 20) + '<i class="bdot" id="bellDot"></i>';
-  $("#icNew").innerHTML = ic("plus", 18);
   $("#refBtn").innerHTML = ic("refresh");
   $("#expBtnM").innerHTML = ic("sheet");
   $("#fab").innerHTML = ic("plus", 26);
