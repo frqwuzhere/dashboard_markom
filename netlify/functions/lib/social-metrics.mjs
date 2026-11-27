@@ -1,7 +1,7 @@
 import { createGoogleSheetsClient } from "./google-sheets-client.mjs";
 
 const SOCIAL_SHEET_ID = process.env.GOOGLE_SOCIAL_SHEET_ID;
-const PLATFORMS = ["Instagram", "Facebook", "TikTok", "YouTube"];
+const PLATFORMS = ["Instagram", "Facebook", "TikTok", "YouTube", "Website"];
 const CONTENT_HEADERS = [
   "content_id",
   "platform_content_id",

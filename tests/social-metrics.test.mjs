@@ -45,6 +45,40 @@ test("master normalization preserves large IDs, Facebook reactions, zeroes, and 
   assert.equal(row.interactions, 0);
 });
 
+test("Website content contributes views and publication count without inventing engagement", () => {
+  const data = buildDashboardResponse(
+    [
+      makeContent("web_101", "Website", {
+        platform_content_id: "101",
+        title: "Artikel website",
+        content_type: "Artikel",
+        views: 245,
+        likes: null,
+        reactions: null,
+        comments: null,
+        shares: null,
+        saves: null,
+        interactions: null,
+        common_interactions: null,
+        interaction_completeness: "Unavailable",
+      }),
+    ],
+    [],
+    {
+      startDate: "2026-01-01",
+      endDate: "2026-12-31",
+      platforms: ["Website"],
+    },
+  );
+
+  assert.equal(data.kpis.contentCount, 1);
+  assert.equal(data.kpis.views, 245);
+  assert.equal(data.kpis.interactions, null);
+  assert.equal(data.kpis.commonEngagementRate, null);
+  assert.equal(data.platforms[0].platform, "Website");
+  assert.equal(data.platforms[0].views, 245);
+});
+
 test("master normalization includes duration seconds, preserving zero and missing values", () => {
   const [withDuration, withoutDuration] = normalizeMasterRows([
     makeContent("ig_duration", "Instagram", { duration_seconds: 95 }),

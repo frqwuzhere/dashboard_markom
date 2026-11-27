@@ -1,10 +1,17 @@
 (function () {
-  const PLATFORM_NAMES = ["Instagram", "Facebook", "TikTok", "YouTube"];
+  const PLATFORM_NAMES = [
+    "Instagram",
+    "Facebook",
+    "TikTok",
+    "YouTube",
+    "Website",
+  ];
   const PLATFORM_COLORS = {
     Instagram: "#d9468f",
     Facebook: "#3975e8",
     TikTok: "#111827",
     YouTube: "#ed4242",
+    Website: "#0f766e",
   };
   const PLATFORM_ICONS = {
     Instagram: "/assets/img/instagram.png",
